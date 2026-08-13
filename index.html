@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ПОГРЕБКОФФ Карты</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230d9488'/%3E%3Cpath d='M24 8c-6.9 0-11.7 5.1-11.7 11.4 0 8.4 11.7 18.6 11.7 18.6s11.7-10.2 11.7-18.6C35.7 13.1 30.9 8 24 8z' fill='white'/%3E%3Ccircle cx='24' cy='19.4' r='4.7' fill='%230d9488'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Приветствие -->
+  <div id="welcomeModal" class="modal hidden">
+    <div class="modal-card">
+      <svg width="64" height="64" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 4px 14px rgba(45,212,191,.5))">
+        <defs><linearGradient id="wmGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0d9488"/>
+        </linearGradient></defs>
+        <rect width="48" height="48" rx="14" fill="url(#wmGrad)"/>
+        <path d="M24 8c-6.9 0-11.7 5.1-11.7 11.4 0 8.4 11.7 18.6 11.7 18.6s11.7-10.2 11.7-18.6C35.7 13.1 30.9 8 24 8z" fill="#fff"/>
+        <circle cx="24" cy="19.4" r="4.7" fill="#0d9488"/>
+      </svg>
+      <div class="modal-title">ПОГРЕБКОФФ Карты</div>
+      <p class="modal-text">
+        Важно: открывай сайт через <b>start.bat</b> (адрес <b>http://localhost:5544</b>),
+        а не двойным кликом по файлу. Тогда работают геолокация 📍,
+        маршруты 🧭, поиск 🔍 и «Что рядом» 🏪.<br/><br/>
+        Всё лучше, чем у Яндекса. Доказано картошкой. 🥔
+      </p>
+      <button class="btn primary wide" id="btnWelcomeOk">Понятно, погнали!</button>
+    </div>
+  </div>
+
+  <!-- Верхняя панель -->
+  <header id="topbar">
+    <button class="icon-btn menu" id="btnMenu" title="Меню">☰</button>
+    <div class="logo">
+      <svg class="logo-badge" width="38" height="38" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="ПОГРЕБКОФФ">
+        <defs>
+          <linearGradient id="pgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5eead4"/>
+            <stop offset="1" stop-color="#0d9488"/>
+          </linearGradient>
+        </defs>
+        <rect width="48" height="48" rx="14" fill="url(#pgGrad)"/>
+        <circle cx="24" cy="24" r="16" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="6"/>
+        <path d="M24 8c-6.9 0-11.7 5.1-11.7 11.4 0 8.4 11.7 18.6 11.7 18.6s11.7-10.2 11.7-18.6C35.7 13.1 30.9 8 24 8z" fill="#ffffff"/>
+        <circle cx="24" cy="19.4" r="4.7" fill="#0d9488"/>
+        <circle cx="24" cy="19.4" r="1.8" fill="#5eead4"/>
+      </svg>
+      <div class="logo-text">
+        <span class="logo-title">ПОГРЕБКОФФ</span>
+        <span class="logo-sub">Карты</span>
+      </div>
+    </div>
+
+    <div class="search">
+      <input type="text" id="searchInput" placeholder="Найти место или адрес..." autocomplete="off" />
+      <button class="icon-btn search-go" id="btnSearch" title="Искать">🔍</button>
+      <div id="searchResults"></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnLayers" title="Слои карты">🗺️</button>
+      <button class="icon-btn" id="btnHelp" title="Справка">?</button>
+      <button class="icon-btn user" id="btnUser" title="Войти">👤</button>
+    </div>
+  </header>
+
+  <!-- Матрица слоёв -->
+  <div id="layersPanel" class="panel hidden">
+    <div class="panel-title">Слой карты</div>
+    <button class="layer-item active" data-layer="standard">🗺️ Стандарт (OSM)</button>
+    <button class="layer-item" data-layer="dark">🌑 Тёмная</button>
+    <button class="layer-item" data-layer="light">🎨 Цветная (Voyager)</button>
+    <button class="layer-item" data-layer="satellite">🛰️ Спутник</button>
+  </div>
+
+  <!-- Категории -->
+  <div id="categoryBar">
+    <button class="chip active" data-cat="all">Все</button>
+    <button class="chip" data-cat="food">🍔 Еда</button>
+    <button class="chip" data-cat="coffee">☕ Кофе</button>
+    <button class="chip" data-cat="shop">🛍️ Магазины</button>
+    <button class="chip" data-cat="fun">🎡 Развлечения</button>
+    <button class="chip" data-cat="hotel">🏨 Отели</button>
+    <button class="chip" data-cat="bank">🏦 Банки</button>
+    <button class="chip" data-cat="telecom">📡 Связь</button>
+    <button class="chip" data-cat="office">🏢 Офисы</button>
+  </div>
+
+  <!-- Боковая панель со списком мест -->
+  <aside id="sidebar">
+    <div class="sidebar-head">
+      <div class="tabs">
+        <button class="tab active" data-tab="places">Места</button>
+        <button class="tab" data-tab="favs">⭐ Избранное</button>
+      </div>
+      <button class="icon-btn" id="btnCloseSidebar" title="Закрыть">✕</button>
+    </div>
+    <div id="placesList"></div>
+    <div id="favsList" class="hidden"></div>
+  </aside>
+
+  <!-- Карточка места -->
+  <div id="placeCard" class="panel hidden">
+    <button class="card-close icon-btn" id="btnCloseCard">✕</button>
+    <div class="card-emoji" id="cardEmoji">🍔</div>
+    <div class="card-name" id="cardName"></div>
+    <div class="card-cat" id="cardCat"></div>
+    <div class="card-desc" id="cardDesc"></div>
+    <div class="card-row"><span>⭐</span><span id="cardRating">4.8</span></div>
+    <div class="card-row"><span>📍</span><span id="cardAddr"></span></div>
+    <div class="card-btns">
+      <button class="btn primary" id="btnRoute">🧭 Маршрут</button>
+      <button class="btn" id="btnFav">⭐ В избранное</button>
+      <button class="btn" id="btnShare">🔗</button>
+    </div>
+  </div>
+
+  <!-- Панель маршрутов -->
+  <div id="routePanel" class="panel hidden">
+    <div class="panel-title">🧭 Маршрут</div>
+    <div class="route-mode">
+      <button class="mode-btn active" data-mode="driving">🚗</button>
+      <button class="mode-btn" data-mode="walking">🚶</button>
+      <button class="mode-btn" data-mode="cycling">🚴</button>
+      <button class="mode-btn locfill" id="btnFromMyLoc" title="Откуда: моё местоположение">◎</button>
+    </div>
+    <div class="route-hint">Напиши адрес (напр. «Москва, Тверская 1») или жми 📌 и кликай по карте</div>
+    <div class="route-point">
+      <span class="rp-a">А</span>
+      <input type="text" id="routeFrom" placeholder="Откуда" autocomplete="off" />
+      <button class="rp-pick" id="btnPickA" title="Поставить точку кликом по карте">📌</button>
+      <div class="route-suggest hidden" id="suggFrom"></div>
+    </div>
+    <div class="route-point">
+      <span class="rp-b">Б</span>
+      <input type="text" id="routeTo" placeholder="Куда (адрес, дом)" autocomplete="off" />
+      <button class="rp-pick" id="btnPickB" title="Поставить точку кликом по карте">📌</button>
+      <div class="route-suggest hidden" id="suggTo"></div>
+    </div>
+    <div class="route-actions">
+      <button class="btn primary wide" id="btnRouteBuild">⚡ Самый быстрый</button>
+    </div>
+    <div id="routeInfo" class="hidden"></div>
+    <div id="routeAlts" class="hidden"></div>
+    <div id="routeSteps" class="hidden"></div>
+    <div class="route-actions route-bottom">
+      <button class="btn" id="btnRouteSwap" title="Поменять местами">⇄ Поменять</button>
+      <button class="btn" id="btnRouteClose">✕ Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Панель «Что рядом» (рубрики 2ГИС) -->
+  <div id="poiPanel" class="panel hidden">
+    <div class="panel-title">🏪 Что рядом</div>
+    <div class="poi-rubrics">
+      <button class="poi-chip active" data-rubric="food">🍔 Еда</button>
+      <button class="poi-chip" data-rubric="coffee">☕ Кофе</button>
+      <button class="poi-chip" data-rubric="pharmacy">💊 Аптеки</button>
+      <button class="poi-chip" data-rubric="atm">🏧 Банкоматы</button>
+      <button class="poi-chip" data-rubric="fuel">⛽ АЗС</button>
+      <button class="poi-chip" data-rubric="shop">🛍️ Магазины</button>
+      <button class="poi-chip" data-rubric="park">🌳 Парки</button>
+      <button class="poi-chip" data-rubric="metro">🚇 Метро</button>
+    </div>
+    <div id="poiStatus" class="poi-status">Загрузка…</div>
+    <div id="poiList"></div>
+  </div>
+
+  <!-- Чип с адресом -->
+  <div id="locChip" class="panel hidden">
+    <span id="locChipText"></span>
+    <button class="icon-btn chip-close" id="btnLocChipClose">✕</button>
+  </div>
+
+  <!-- Меню (☰) -->
+  <div id="menuPanel" class="panel hidden">
+    <div class="panel-title">ПОГРЕБКОФФ</div>
+    <button class="menu-item" data-action="account">👤 Аккаунт</button>
+    <button class="menu-item" data-action="places">📍 Места</button>
+    <button class="menu-item" data-action="favs">⭐ Избранное</button>
+    <button class="menu-item" data-action="route">🧭 Маршрут</button>
+    <button class="menu-item" data-action="poi">🏪 Что рядом</button>
+    <button class="menu-item" data-action="ruler">📏 Линейка</button>
+    <button class="menu-item" data-action="layers">🗺️ Слои</button>
+    <button class="menu-item" data-action="share">🔗 Поделиться картой</button>
+    <button class="menu-item" data-action="help">🆘 Справка</button>
+  </div>
+
+  <!-- Аккаунт -->
+  <div id="accPanel" class="panel hidden">
+    <button class="card-close icon-btn" id="btnAccClose">✕</button>
+    <div class="panel-title">👤 Личный кабинет</div>
+    <div id="accLoggedOut" class="acc-wrap">
+      <p class="acc-hint">Войдите, чтобы аккаунт работал: сохранять избранное, свой аватар и статистику.</p>
+      <div class="acc-avatar" id="accAvatarPick">🙂</div>
+      <div class="acc-avatars">
+        <button class="acc-a active">🙂</button><button class="acc-a">😎</button><button class="acc-a">🕵️</button>
+        <button class="acc-a">🥔</button><button class="acc-a">🦊</button><button class="acc-a">🐸</button>
+        <button class="acc-a">😼</button><button class="acc-a">🚀</button>
+      </div>
+      <input type="text" id="accNameInput" placeholder="Твоё имя или позывной..." maxlength="24" />
+      <button class="btn primary wide" id="btnAccLogin">Войти</button>
+    </div>
+    <div id="accLoggedIn" class="acc-wrap hidden">
+      <div class="acc-avatar" id="accAvatarBig">🙂</div>
+      <div class="acc-name" id="accName">—</div>
+      <div class="acc-stats" id="accStats"></div>
+      <button class="btn wide" id="btnAccFavs">⭐ Моё избранное</button>
+      <button class="btn wide" id="btnAccLoc">📍 Моё местоположение</button>
+      <button class="btn wide danger" id="btnAccLogout">Выйти</button>
+    </div>
+  </div>
+
+  <!-- Справка -->
+  <div id="helpPanel" class="panel hidden">
+    <div class="panel-title">О ПОГРЕБКОФФ</div>
+    <p>ПОГРЕБКОФФ Карты — лучший в мире конкурент Яндекс.Карт.<br/><br/>
+    🧭 Маршруты: авто 🚗 / пешком 🚶 / вело 🚴, варианты и повороты по шагам (OSRM).<br/>
+    📍 Геопозиция: кнопка ◎ — определяет тебя и показывает адрес.<br/>
+    🏪 «Что рядом»: еда, кофе, аптеки, банкоматы, АЗС, магазины, парки, метро — живые данные OpenStreetMap.<br/>
+    ⭐ Избранное, 🔗 ссылки, 📏 линейка, спутник и слои.<br/><br/>
+    Всё лучше, чем у Яндекса. Доказано картошкой.</p>
+    <button class="btn primary wide" id="btnHelpClose">Понятно</button>
+  </div>
+
+  <!-- Нижняя правая группа: зуми и геолокация -->
+  <div id="zoomBox">
+    <button class="icon-btn" id="btnZoomIn" title="Приблизить">+</button>
+    <button class="icon-btn" id="btnMyLoc" title="Моё местоположение">◎</button>
+    <button class="icon-btn" id="btnZoomOut" title="Отдалить">−</button>
+  </div>
+
+  <!-- Линейка -->
+  <div id="rulerBox" class="panel hidden">
+    <div class="panel-title">Линейка</div>
+    <div id="rulerInfo">Кликните по карте, чтобы начать измерение</div>
+    <button class="btn" id="btnRulerClear">Сбросить</button>
+    <button class="btn" id="btnRulerDone">Готово</button>
+  </div>
+  <button class="icon-btn floating ruler-toggle" id="btnRulerToggle" title="Линейка">📏</button>
+  <button class="icon-btn floating poi-toggle" id="btnPoiToggle" title="Что рядом (2ГИС-рубрики)">🏪</button>
+  <button class="icon-btn floating route-toggle" id="btnRouteToggle" title="Маршруты">🧭</button>
+
+  <!-- Статус -->
+  <div id="status" class="hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>
