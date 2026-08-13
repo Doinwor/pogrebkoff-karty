@@ -1,256 +1,162 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ПОГРЕБКОФФ Карты</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230d9488'/%3E%3Cpath d='M24 8c-6.9 0-11.7 5.1-11.7 11.4 0 8.4 11.7 18.6 11.7 18.6s11.7-10.2 11.7-18.6C35.7 13.1 30.9 8 24 8z' fill='white'/%3E%3Ccircle cx='24' cy='19.4' r='4.7' fill='%230d9488'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="css/style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Щит. — тестовая аутентификация · 17 факторов · і.</title>
+<meta name="description" content="Экспериментальная система аутентификации студии і.: 17 факторов, полностью на клиенте. Создайте аккаунт и войдите.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛡️%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="map"></div>
 
-  <!-- Приветствие -->
-  <div id="welcomeModal" class="modal hidden">
-    <div class="modal-card">
-      <svg width="64" height="64" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 4px 14px rgba(45,212,191,.5))">
-        <defs><linearGradient id="wmGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0d9488"/>
-        </linearGradient></defs>
-        <rect width="48" height="48" rx="14" fill="url(#wmGrad)"/>
-        <path d="M24 8c-6.9 0-11.7 5.1-11.7 11.4 0 8.4 11.7 18.6 11.7 18.6s11.7-10.2 11.7-18.6C35.7 13.1 30.9 8 24 8z" fill="#fff"/>
-        <circle cx="24" cy="19.4" r="4.7" fill="#0d9488"/>
-      </svg>
-      <div class="modal-title">ПОГРЕБКОФФ Карты</div>
-      <p class="modal-text">
-        Важно: открывай сайт через <b>start.bat</b> (адрес <b>http://localhost:5544</b>),
-        а не двойным кликом по файлу. Тогда работают геолокация 📍,
-        маршруты 🧭, поиск 🔍 и «Что рядом» 🏪.<br/><br/>
-        Всё лучше, чем у Яндекса. Доказано картошкой. 🥔
+<div class="wrapper">
+
+  <div class="top">
+    <div class="back">
+      <a href="https://doinwor.github.io/go-ecosystem/">GO</a>
+    </div>
+    <div class="top-right">
+      <div class="level" id="levelPill">
+        <span class="lv-label">защита</span>
+        <div class="lv-dots" id="levelDots"></div>
+        <b id="levelCount">0/17</b>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+        <span class="theme-toggle__knob"></span>
+      </button>
+    </div>
+  </div>
+
+  <section class="screen" id="screen-welcome">
+
+    <div class="hero reveal">
+      <h1 class="hero__title">Щит<span class="dot">.</span></h1>
+      <p class="hero__sub">Тестовая аутентификация · 17 факторов</p>
+      <p class="hero__desc">
+        Экспериментальная система студии <b>і.</b>: прежде чем войти в аккаунт,
+        система проверит семнадцать разнородных факторов — от пароля и&nbsp;PIN
+        до&nbsp;геолокации и&nbsp;fingerprint устройства. Демо работает целиком в&nbsp;браузере.
       </p>
-      <button class="btn primary wide" id="btnWelcomeOk">Понятно, погнали!</button>
     </div>
-  </div>
 
-  <!-- Верхняя панель -->
-  <header id="topbar">
-    <button class="icon-btn menu" id="btnMenu" title="Меню">☰</button>
-    <div class="logo">
-      <svg class="logo-badge" width="38" height="38" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="ПОГРЕБКОФФ">
-        <defs>
-          <linearGradient id="pgGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#5eead4"/>
-            <stop offset="1" stop-color="#0d9488"/>
-          </linearGradient>
-        </defs>
-        <rect width="48" height="48" rx="14" fill="url(#pgGrad)"/>
-        <circle cx="24" cy="24" r="16" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="6"/>
-        <path d="M24 8c-6.9 0-11.7 5.1-11.7 11.4 0 8.4 11.7 18.6 11.7 18.6s11.7-10.2 11.7-18.6C35.7 13.1 30.9 8 24 8z" fill="#ffffff"/>
-        <circle cx="24" cy="19.4" r="4.7" fill="#0d9488"/>
-        <circle cx="24" cy="19.4" r="1.8" fill="#5eead4"/>
-      </svg>
-      <div class="logo-text">
-        <span class="logo-title">ПОГРЕБКОФФ</span>
-        <span class="logo-sub">Карты</span>
+    <div class="auth reveal reveal-delay-1">
+      <h2>Новое · тестовая функция</h2>
+      <div class="auth-card">
+        <div class="auth-card__header">
+          <div class="auth-card__name">Многофакторная аутентификация</div>
+          <span class="auth-card__tag">17 факторов</span>
+        </div>
+        <p class="auth-card__desc">
+          Экспериментальная система экосистемы GO: вход по&nbsp;17&nbsp;разнородным факторам&nbsp;—
+          от&nbsp;пароля и&nbsp;PIN до&nbsp;геолокации и&nbsp;fingerprint устройства.
+          Тестовая функция — все данные хранятся только в&nbsp;вашем браузере.
+        </p>
+        <div class="auth-card__cta">
+          <button class="btn btn-primary" id="btnRegister">Создать аккаунт</button>
+          <button class="btn btn-ghost" id="btnLogin">Войти</button>
+        </div>
+        <p class="auth-card__note">Если аккаунта ещё нет — создайте его за один проход по всем шагам.</p>
       </div>
     </div>
 
-    <div class="search">
-      <input type="text" id="searchInput" placeholder="Найти место или адрес..." autocomplete="off" />
-      <button class="icon-btn search-go" id="btnSearch" title="Искать">🔍</button>
-      <div id="searchResults"></div>
-    </div>
-
-    <div class="top-actions">
-      <button class="icon-btn" id="btnLayers" title="Слои карты">🗺️</button>
-      <button class="icon-btn" id="btnHelp" title="Справка">?</button>
-      <button class="icon-btn user" id="btnUser" title="Войти">👤</button>
-    </div>
-  </header>
-
-  <!-- Матрица слоёв -->
-  <div id="layersPanel" class="panel hidden">
-    <div class="panel-title">Слой карты</div>
-    <button class="layer-item active" data-layer="standard">🗺️ Стандарт (OSM)</button>
-    <button class="layer-item" data-layer="dark">🌑 Тёмная</button>
-    <button class="layer-item" data-layer="light">🎨 Цветная (Voyager)</button>
-    <button class="layer-item" data-layer="satellite">🛰️ Спутник</button>
-  </div>
-
-  <!-- Категории -->
-  <div id="categoryBar">
-    <button class="chip active" data-cat="all">Все</button>
-    <button class="chip" data-cat="food">🍔 Еда</button>
-    <button class="chip" data-cat="coffee">☕ Кофе</button>
-    <button class="chip" data-cat="shop">🛍️ Магазины</button>
-    <button class="chip" data-cat="fun">🎡 Развлечения</button>
-    <button class="chip" data-cat="hotel">🏨 Отели</button>
-    <button class="chip" data-cat="bank">🏦 Банки</button>
-    <button class="chip" data-cat="telecom">📡 Связь</button>
-    <button class="chip" data-cat="office">🏢 Офисы</button>
-  </div>
-
-  <!-- Боковая панель со списком мест -->
-  <aside id="sidebar">
-    <div class="sidebar-head">
-      <div class="tabs">
-        <button class="tab active" data-tab="places">Места</button>
-        <button class="tab" data-tab="favs">⭐ Избранное</button>
+    <div class="process reveal">
+      <h2>Как это работает</h2>
+      <div class="process-grid">
+        <div class="process-card">
+          <div class="process-card__name">Локально</div>
+          <div class="process-card__desc">Никакого сервера: профиль лежит в localStorage вашего браузера.</div>
+        </div>
+        <div class="process-card">
+          <div class="process-card__name">Пошагово</div>
+          <div class="process-card__desc">Семнадцать шагов подряд — один за другим, без пропусков.</div>
+        </div>
+        <div class="process-card">
+          <div class="process-card__name">SHA-256</div>
+          <div class="process-card__desc">Пароль, PIN и ответы хешируются через Web Crypto с солью.</div>
+        </div>
+        <div class="process-card">
+          <div class="process-card__name">Fingerprint</div>
+          <div class="process-card__desc">Устройство получает уникальный идентификатор через FingerprintJS.</div>
+        </div>
       </div>
-      <button class="icon-btn" id="btnCloseSidebar" title="Закрыть">✕</button>
     </div>
-    <div id="placesList"></div>
-    <div id="favsList" class="hidden"></div>
-  </aside>
 
-  <!-- Карточка места -->
-  <div id="placeCard" class="panel hidden">
-    <button class="card-close icon-btn" id="btnCloseCard">✕</button>
-    <div class="card-emoji" id="cardEmoji">🍔</div>
-    <div class="card-name" id="cardName"></div>
-    <div class="card-cat" id="cardCat"></div>
-    <div class="card-desc" id="cardDesc"></div>
-    <div class="card-row"><span>⭐</span><span id="cardRating">4.8</span></div>
-    <div class="card-row"><span>📍</span><span id="cardAddr"></span></div>
-    <div class="card-btns">
-      <button class="btn primary" id="btnRoute">🧭 Маршрут</button>
-      <button class="btn" id="btnFav">⭐ В избранное</button>
-      <button class="btn" id="btnShare">🔗</button>
+    <div class="pages-nav reveal">
+      <h2>Фактор-индекс</h2>
+      <div class="services-grid" id="factorList"></div>
     </div>
-  </div>
 
-  <!-- Панель маршрутов -->
-  <div id="routePanel" class="panel hidden">
-    <div class="panel-title">🧭 Маршрут</div>
-    <div class="route-mode">
-      <button class="mode-btn active" data-mode="driving">🚗</button>
-      <button class="mode-btn" data-mode="walking">🚶</button>
-      <button class="mode-btn" data-mode="cycling">🚴</button>
-      <button class="mode-btn locfill" id="btnFromMyLoc" title="Откуда: моё местоположение">◎</button>
-    </div>
-    <div class="route-hint">Напиши адрес (напр. «Москва, Тверская 1») или жми 📌 и кликай по карте</div>
-    <div class="route-point">
-      <span class="rp-a">А</span>
-      <input type="text" id="routeFrom" placeholder="Откуда" autocomplete="off" />
-      <button class="rp-pick" id="btnPickA" title="Поставить точку кликом по карте">📌</button>
-      <div class="route-suggest hidden" id="suggFrom"></div>
-    </div>
-    <div class="route-point">
-      <span class="rp-b">Б</span>
-      <input type="text" id="routeTo" placeholder="Куда (адрес, дом)" autocomplete="off" />
-      <button class="rp-pick" id="btnPickB" title="Поставить точку кликом по карте">📌</button>
-      <div class="route-suggest hidden" id="suggTo"></div>
-    </div>
-    <div class="route-actions">
-      <button class="btn primary wide" id="btnRouteBuild">⚡ Самый быстрый</button>
-    </div>
-    <div id="routeInfo" class="hidden"></div>
-    <div id="routeAlts" class="hidden"></div>
-    <div id="routeSteps" class="hidden"></div>
-    <div class="route-actions route-bottom">
-      <button class="btn" id="btnRouteSwap" title="Поменять местами">⇄ Поменять</button>
-      <button class="btn" id="btnRouteClose">✕ Закрыть</button>
-    </div>
-  </div>
+  </section>
 
-  <!-- Панель «Что рядом» (рубрики 2ГИС) -->
-  <div id="poiPanel" class="panel hidden">
-    <div class="panel-title">🏪 Что рядом</div>
-    <div class="poi-rubrics">
-      <button class="poi-chip active" data-rubric="food">🍔 Еда</button>
-      <button class="poi-chip" data-rubric="coffee">☕ Кофе</button>
-      <button class="poi-chip" data-rubric="pharmacy">💊 Аптеки</button>
-      <button class="poi-chip" data-rubric="atm">🏧 Банкоматы</button>
-      <button class="poi-chip" data-rubric="fuel">⛽ АЗС</button>
-      <button class="poi-chip" data-rubric="shop">🛍️ Магазины</button>
-      <button class="poi-chip" data-rubric="park">🌳 Парки</button>
-      <button class="poi-chip" data-rubric="metro">🚇 Метро</button>
-    </div>
-    <div id="poiStatus" class="poi-status">Загрузка…</div>
-    <div id="poiList"></div>
-  </div>
-
-  <!-- Чип с адресом -->
-  <div id="locChip" class="panel hidden">
-    <span id="locChipText"></span>
-    <button class="icon-btn chip-close" id="btnLocChipClose">✕</button>
-  </div>
-
-  <!-- Меню (☰) -->
-  <div id="menuPanel" class="panel hidden">
-    <div class="panel-title">ПОГРЕБКОФФ</div>
-    <button class="menu-item" data-action="account">👤 Аккаунт</button>
-    <button class="menu-item" data-action="places">📍 Места</button>
-    <button class="menu-item" data-action="favs">⭐ Избранное</button>
-    <button class="menu-item" data-action="route">🧭 Маршрут</button>
-    <button class="menu-item" data-action="poi">🏪 Что рядом</button>
-    <button class="menu-item" data-action="ruler">📏 Линейка</button>
-    <button class="menu-item" data-action="layers">🗺️ Слои</button>
-    <button class="menu-item" data-action="share">🔗 Поделиться картой</button>
-    <button class="menu-item" data-action="help">🆘 Справка</button>
-  </div>
-
-  <!-- Аккаунт -->
-  <div id="accPanel" class="panel hidden">
-    <button class="card-close icon-btn" id="btnAccClose">✕</button>
-    <div class="panel-title">👤 Личный кабинет</div>
-    <div id="accLoggedOut" class="acc-wrap">
-      <p class="acc-hint">Войдите, чтобы аккаунт работал: сохранять избранное, свой аватар и статистику.</p>
-      <div class="acc-avatar" id="accAvatarPick">🙂</div>
-      <div class="acc-avatars">
-        <button class="acc-a active">🙂</button><button class="acc-a">😎</button><button class="acc-a">🕵️</button>
-        <button class="acc-a">🥔</button><button class="acc-a">🦊</button><button class="acc-a">🐸</button>
-        <button class="acc-a">😼</button><button class="acc-a">🚀</button>
+  <section class="screen hidden" id="screen-step">
+    <div class="progress-card">
+      <div class="progress-meta">
+        <span class="micro" id="stepBadge">Регистрация</span>
+        <span class="micro" id="stepLabel">шаг 01/17</span>
       </div>
-      <input type="text" id="accNameInput" placeholder="Твоё имя или позывной..." maxlength="24" />
-      <button class="btn primary wide" id="btnAccLogin">Войти</button>
+      <div class="bar"><i id="barFill"></i></div>
     </div>
-    <div id="accLoggedIn" class="acc-wrap hidden">
-      <div class="acc-avatar" id="accAvatarBig">🙂</div>
-      <div class="acc-name" id="accName">—</div>
-      <div class="acc-stats" id="accStats"></div>
-      <button class="btn wide" id="btnAccFavs">⭐ Моё избранное</button>
-      <button class="btn wide" id="btnAccLoc">📍 Моё местоположение</button>
-      <button class="btn wide danger" id="btnAccLogout">Выйти</button>
+    <div class="step-card" id="stepCard">
+      <span class="ghost-no" id="ghostNo">01</span>
+      <div class="step-head">
+        <span class="step-cat" id="stepCat">Категория</span>
+        <h2 id="stepTitle">Заголовок</h2>
+        <p id="stepDesc"></p>
+      </div>
+      <div class="step-body" id="stepBody"></div>
+      <div class="step-actions">
+        <button class="btn btn-ghost" id="btnBack">← Назад</button>
+        <button class="btn btn-primary" id="btnNext">Далее →</button>
+      </div>
+      <div class="error-box hidden" id="errorBox">
+        <span class="err-ic">⚠</span><span id="errorText"></span>
+        <button class="link" id="btnHome">На главную</button>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <!-- Справка -->
-  <div id="helpPanel" class="panel hidden">
-    <div class="panel-title">О ПОГРЕБКОФФ</div>
-    <p>ПОГРЕБКОФФ Карты — лучший в мире конкурент Яндекс.Карт.<br/><br/>
-    🧭 Маршруты: авто 🚗 / пешком 🚶 / вело 🚴, варианты и повороты по шагам (OSRM).<br/>
-    📍 Геопозиция: кнопка ◎ — определяет тебя и показывает адрес.<br/>
-    🏪 «Что рядом»: еда, кофе, аптеки, банкоматы, АЗС, магазины, парки, метро — живые данные OpenStreetMap.<br/>
-    ⭐ Избранное, 🔗 ссылки, 📏 линейка, спутник и слои.<br/><br/>
-    Всё лучше, чем у Яндекса. Доказано картошкой.</p>
-    <button class="btn primary wide" id="btnHelpClose">Понятно</button>
-  </div>
+  <section class="screen hidden" id="screen-success">
+    <div class="center-card">
+      <div class="success-rings"><div class="big-ok">✔</div></div>
+      <h2>Аккаунт создан</h2>
+      <p>Пользователь <b id="okLogin"></b> зарегистрирован.<br>
+         Все <b>17</b> факторов настроены и сохранены в <code>localStorage</code>.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btnGotoLogin">Перейти ко входу</button>
+        <button class="btn btn-ghost" id="btnHome2">На главную</button>
+      </div>
+    </div>
+  </section>
 
-  <!-- Нижняя правая группа: зуми и геолокация -->
-  <div id="zoomBox">
-    <button class="icon-btn" id="btnZoomIn" title="Приблизить">+</button>
-    <button class="icon-btn" id="btnMyLoc" title="Моё местоположение">◎</button>
-    <button class="icon-btn" id="btnZoomOut" title="Отдалить">−</button>
-  </div>
+  <section class="screen hidden" id="screen-secret">
+    <div class="center-card">
+      <div class="success-rings success-rings--ok"><div class="big-shield">🛡️</div></div>
+      <h2>Доступ подтверждён</h2>
+      <p>Привет, <b id="secretUser"></b>.<br>Все <b>17</b> факторов пройдены — секретная страница открыта.</p>
+      <div class="lvl-bar">
+        <span class="micro">Уровень защиты</span>
+        <div class="bar"><i style="width:100%"></i></div>
+        <b>17/17</b>
+      </div>
+      <ul class="checked-list" id="checkedList"></ul>
+      <button class="btn btn-ghost" id="btnHome3">На главную</button>
+    </div>
+  </section>
 
-  <!-- Линейка -->
-  <div id="rulerBox" class="panel hidden">
-    <div class="panel-title">Линейка</div>
-    <div id="rulerInfo">Кликните по карте, чтобы начать измерение</div>
-    <button class="btn" id="btnRulerClear">Сбросить</button>
-    <button class="btn" id="btnRulerDone">Готово</button>
-  </div>
-  <button class="icon-btn floating ruler-toggle" id="btnRulerToggle" title="Линейка">📏</button>
-  <button class="icon-btn floating poi-toggle" id="btnPoiToggle" title="Что рядом (2ГИС-рубрики)">🏪</button>
-  <button class="icon-btn floating route-toggle" id="btnRouteToggle" title="Маршруты">🧭</button>
+  <footer>
+    <a href="https://doinwor.github.io/go-ecosystem/" class="go-link">Проект экосистемы GO</a>
+    &nbsp;·&nbsp; і. · тестовая аутентификация · 2026
+  </footer>
 
-  <!-- Статус -->
-  <div id="status" class="hidden"></div>
+</div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/map.js"></script>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@4/dist/fp.min.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
